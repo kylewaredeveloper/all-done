@@ -884,6 +884,13 @@
     font-size: 1.15rem;
   }
 
+  #settings-close {
+    width: calc(26px * 1.2);
+    height: calc(26px * 1.2);
+    padding: 0 1px 2px 0;
+    font-size: calc(1rem * 1.2);
+  }
+
   .settings-section {
     margin-top: 16px;
     padding-top: 14px;
