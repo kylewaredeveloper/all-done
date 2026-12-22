@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="All Done! is a fast, private to-do list with due dates, categories, sub-items, recurring tasks, and offline support." />
+<meta name="theme-color" id="theme-color" content="#f4f5f7" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'" />
+<meta name="referrer" content="no-referrer" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<script src="theme-init.js"></script>
+<link rel="stylesheet" href="styles.css" />
+<title>All Done!</title>
+</head>
+<body>
+<noscript><p class="noscript">All Done! needs JavaScript to run. Please enable it and reload.</p></noscript>
+<main class="app">
+    <header class="app-header">
+      <div>
+        <h1>All Done!</h1>
+        <p class="subtitle">Saved in this browser. Due dates and times, categories, sub-items and repeats included.</p>
+      </div>
+      <div class="header-actions">
+        <button id="settings-toggle" class="header-btn" type="button" aria-label="Open settings" title="Settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+        <button id="theme-toggle" class="header-btn theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2" />
+            <path d="M12 20v2" />
+            <path d="m4.93 4.93 1.41 1.41" />
+            <path d="m17.66 17.66 1.41 1.41" />
+            <path d="M2 12h2" />
+            <path d="M20 12h2" />
+            <path d="m6.34 17.66-1.41 1.41" />
+            <path d="m19.07 4.93-1.41 1.41" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="storage-warning" class="storage-warning" role="alert" hidden>
+      <span>Changes can't be saved in this browser. They'll be lost when you close the page.</span>
+      <button id="dismiss-warning" class="warning-dismiss" type="button" aria-label="Dismiss warning">×</button>
+    </div>
+
+    <form id="todo-form" autocomplete="off">
+      <div class="input-row">
+        <input id="new-todo" type="text" placeholder="Slay the dragon" maxlength="200" aria-label="New task" />
+        <button class="add-btn" type="submit">Add</button>
+      </div>
+
+      <div class="fields-row">
+        <label class="field">
+          <span>Due date</span>
+          <input id="new-due" type="date" aria-label="Due date" />
+        </label>
+        <label class="field">
+          <span>Time</span>
+          <input id="new-time" type="time" step="60" aria-label="Due time" />
+        </label>
+        <label class="field">
+          <span>Category</span>
+          <input id="new-category" type="text" list="category-options" maxlength="24" placeholder="e.g. Work" aria-label="Category" />
+        </label>
+        <label class="field">
+          <span>Repeat</span>
+          <select id="new-repeat" aria-label="Repeat">
+            <option value="none">Doesn't repeat</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+        </label>
+      </div>
+      <datalist id="category-options"></datalist>
+    </form>
+
+    <div class="search-row">
+      <input id="task-search" type="search" placeholder="Search tasks" aria-label="Search tasks" autocomplete="off" />
+    </div>
+
+    <div class="filters" role="group" aria-label="Filter tasks">
+      <button class="filter" type="button" data-filter="all" aria-pressed="true">All</button>
+      <button class="filter" type="button" data-filter="active" aria-pressed="false">Active</button>
+      <button class="filter" type="button" data-filter="done" aria-pressed="false">Done</button>
+      <select id="category-filter" aria-label="Filter by category">
+        <option value="">All categories</option>
+      </select>
+    </div>
+
+    <div class="bulk-actions" id="bulk-actions" hidden>
+      <button id="complete-visible" class="link-btn" type="button">Complete visible</button>
+      <button id="delete-visible" class="link-btn danger" type="button">Delete visible</button>
+    </div>
+
+    <h2 class="sr-only">Tasks</h2>
+    <p id="reorder-help" class="sr-only">To reorder a task, drag its handle or focus the handle and press the up or down arrow key.</p>
+    <ul id="todo-list" aria-label="Tasks"></ul>
+    <div id="a11y-status" class="sr-only" role="status" aria-live="polite"></div>
+
+    <div class="footer">
+      <span id="count">0 tasks</span>
+      <button class="clear-btn" id="clear-done" type="button">Clear completed</button>
+    </div>
+
+    <section class="quote" aria-label="Motivational quote">
+      <div class="quote-body" aria-live="polite">
+        <blockquote id="quote-text"></blockquote>
+        <p class="quote-author" id="quote-author"></p>
+      </div>
+      <button class="quote-btn" id="new-quote" type="button" title="Show another quote">New quote</button>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toast-message"></span>
+    <button class="toast-action" id="toast-action" type="button" hidden>Undo</button>
+  </div>
+
+  <dialog id="settings-dialog" class="dialog" aria-labelledby="settings-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <h2 id="settings-title">Settings</h2>
+        <button id="settings-close" class="icon-btn" type="button" aria-label="Close settings">×</button>
+      </div>
+
+      <section class="settings-section">
+        <h3>Data</h3>
+        <p class="settings-help">Tasks are stored only in this browser. Export a backup before clearing site data or moving to another device.</p>
+        <div class="settings-actions">
+          <button id="export-btn" class="btn-ghost" type="button">Export JSON</button>
+          <button id="import-btn" class="btn-ghost" type="button">Import JSON</button>
+        </div>
+        <input id="import-file" type="file" accept="application/json,.json" hidden />
+      </section>
+
+      <section class="settings-section">
+        <h3>Reminders</h3>
+        <p class="settings-help">Get a notification when a task with a due time becomes due. The app must be open for reminders to fire.</p>
+        <label class="check-row">
+          <input id="reminders-toggle" type="checkbox" />
+          <span>Enable due-time notifications</span>
+        </label>
+        <p class="settings-help" id="reminder-status" role="status"></p>
+      </section>
+
+      <section class="settings-section">
+        <h3>App</h3>
+        <p class="settings-help">All Done! v1.0.0 · Works offline when installed.</p>
+        <div class="settings-actions">
+          <button id="install-btn" class="btn-ghost" type="button" hidden>Install app</button>
+        </div>
+      </section>
+
+      <div class="dialog-actions">
+        <button id="settings-done" class="btn-save" type="button">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="import-dialog" class="dialog" aria-labelledby="import-title">
+    <div class="dialog-inner">
+      <h2 id="import-title">Import tasks</h2>
+      <p id="import-summary" class="settings-help"></p>
+      <div class="dialog-actions">
+        <button id="import-cancel" class="btn-ghost" type="button">Cancel</button>
+        <button id="import-merge" class="btn-ghost" type="button">Merge</button>
+        <button id="import-replace" class="btn-save" type="button">Replace</button>
+      </div>
+    </div>
+  </dialog>
+
+<script src="app.js" defer></script>
+</body>
+</html>
